@@ -1,0 +1,52 @@
+---
+import type { Service } from '../config/catalog'
+import { translate } from '../config/i18n'
+import { wa } from '../config/shop'
+import Icon from './Icon.astro'
+import DocumentList from './DocumentList.astro'
+interface Props {
+  s: Service
+}
+const { s } = Astro.props,
+  t = translate(s.lang),
+  mr = s.lang === 'mr'
+---
+
+<div class="paper">
+  <div class="notice">
+    <h2>
+      {s.group === 'counter' || ['udyam', 'shop', 'life', 'eshram'].includes(s.id)
+        ? mr
+          ? 'काय तयार ठेवावे?'
+          : 'What to have ready'
+        : t('docs')}
+    </h2>
+    <DocumentList s={s} />
+  </div>
+  {s.sources.length > 0 && <p class="fine">{t('usual')}</p>}
+  <div class="links">
+    <a
+      class="button"
+      id="send"
+      href={wa(
+        [
+          s.title,
+          s.mode,
+          ...s.documents.map((d) => d.text),
+          ...s.variants.flatMap((v) => [v.title, ...v.documents.map((d) => d.text)]),
+        ]
+          .filter(Boolean)
+          .join('\n'),
+      )}
+      data-service={s.title}
+      data-url={wa()}
+    >
+      <Icon name="whatsapp" />
+      {mr ? 'ही यादी WhatsApp वर पाठवा' : 'Send list on WhatsApp'}
+    </a>
+    <button class="text-link" id="print" hidden>
+      <Icon name="print" />
+      {mr ? 'यादी प्रिंट करा' : 'Print list'}
+    </button>
+  </div>
+</div>

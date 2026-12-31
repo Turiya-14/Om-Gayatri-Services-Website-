@@ -1,0 +1,36 @@
+---
+import Icon from './Icon.astro'
+import { wa, type Lang } from '../config/shop'
+import { translate, paths } from '../config/i18n'
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props,
+  mr = lang === 'mr'
+---
+
+<form class="search" role="search" action={paths.services[lang]}>
+  <label class="sr" for="find">
+    {mr ? 'कोणती सेवा हवी आहे?' : 'Which service do you need?'}
+  </label>
+  <div class="field">
+    <Icon name="search" />
+    <input
+      autocomplete="off"
+      id="find"
+      name="q"
+      type="search"
+      aria-controls="results"
+      placeholder={mr ? 'सेवा शोधा, उदा. मतदान कार्ड' : 'Search, e.g. voter card'}
+    />
+    <button>{mr ? 'शोधा' : 'Search'}</button>
+  </div>
+  <span role="status" class="sr"></span>
+  <p hidden id="empty">
+    {mr ? 'ही सेवा यादीत दिसत नाही.' : 'This service isn’t listed.'}{' '}
+    <a href={wa()}>{translate(lang)('ask')}.</a>
+  </p>
+</form>
+<script>
+  import '../scripts/search'
+</script>

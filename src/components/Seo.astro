@@ -1,0 +1,73 @@
+---
+import { shop, LIVE, type Lang } from '../config/shop'
+import { paths, translate, type Page } from '../config/i18n'
+interface Props {
+  lang: Lang
+  page: Page
+  title: string
+  desc: string
+  links: Record<Lang, string>
+  service?: string
+}
+const { lang, page, title, desc, links, service } = Astro.props
+const t = translate(lang),
+  canonical = shop.domain + links[lang]
+const business = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: shop.name[lang],
+  alternateName: [shop.alias[lang], shop.name[lang === 'mr' ? 'en' : 'mr']],
+  url: shop.domain + paths.home[lang],
+  telephone: shop.tel.slice(4),
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Shop No. 1, opp. Maharana Pratap statue, Maharana Pratap Chowk, CIDCO',
+    addressLocality: 'Nashik',
+    addressRegion: 'Maharashtra',
+    postalCode: '422009',
+    addressCountry: 'IN',
+  },
+  hasMap: shop.map,
+  sameAs: [shop.channel],
+  image: shop.domain + '/share.jpg',
+}
+const crumbs = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    [t('home'), paths.home[lang]],
+    ...(service ? [[t('services'), paths.services[lang]]] : []),
+    [service || t('guide'), links[lang]],
+  ].map(([name, path], i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name,
+    item: shop.domain + path,
+  })),
+}
+const schema =
+  page === 'home' || page === 'contact' ? business : service || page === 'guide' ? crumbs : null
+---
+
+<title>{title}</title>
+<meta name="description" content={desc} />
+{(!LIVE || page === 'error') && <meta name="robots" content="noindex" />}
+<link rel="canonical" href={canonical} />
+{(['mr', 'en', 'x-default'] as const).map((l) => (
+  <link
+    rel="alternate"
+    hreflang={l === 'x-default' ? l : l + '-IN'}
+    href={shop.domain + links[l === 'en' ? 'en' : 'mr']}
+  />
+))}
+<meta property="og:title" content={title} />
+<meta property="og:description" content={desc} />
+<meta property="og:url" content={canonical} />
+<meta property="og:type" content="website" />
+<meta property="og:image" content={shop.domain + '/share.jpg'} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:locale" content={lang + '_IN'} />
+{schema && (
+  <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />
+)}

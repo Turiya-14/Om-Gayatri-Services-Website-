@@ -1,0 +1,38 @@
+---
+import Photo from './Photo.astro'
+import type { Lang } from '../config/shop'
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props,
+  mr = lang === 'mr'
+const steps = mr
+  ? [
+      ['यादी तपासा.', 'घरूनच कागदपत्रांची यादी पाहा.'],
+      ['मूळ कागदपत्रे आणा.', 'यादीनुसार प्रती व आवश्यक असल्यास मोबाईल ठेवा.'],
+      ['अर्ज भरून घ्या.', 'एकूण खर्च आधी विचारा आणि पावती घ्या.'],
+      ['स्थिती पाहा.', 'पावतीवरील क्रमांकाने अर्ज कुठे पोहोचला ते पाहता येते.'],
+    ]
+  : [
+      ['Check the list', 'Choose your service and tick what you have.'],
+      ['Bring your documents.', 'Bring originals, copies and your phone as needed.'],
+      ['Get the form filled.', 'Ask the total cost first and take the receipt.'],
+      ['Track the application.', 'Use the number on your receipt.'],
+    ]
+---
+
+<section class="visit">
+  <div class="wrap split">
+    <Photo kind="counter" lang={lang} />
+    <div>
+      <h2>{mr ? 'दुकानात आल्यावर काय करायचे?' : 'How a visit works'}</h2>
+      <ol>
+        {steps.map(([a, b]) => (
+          <li>
+            <strong>{a}</strong> {b}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>

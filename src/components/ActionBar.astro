@@ -1,0 +1,23 @@
+---
+import Icon from './Icon.astro'
+import { shop, wa, type Lang } from '../config/shop'
+interface Props {
+  lang: Lang
+}
+const mr = Astro.props.lang === 'mr'
+---
+
+<div class="action-bar">
+  <a href={shop.tel}>
+    <Icon name="phone" />
+    {mr ? 'कॉल' : 'Call'}
+  </a>
+  <a href={wa()}>
+    <Icon name="whatsapp" />
+    WhatsApp
+  </a>
+  <a href={shop.map}>
+    <Icon name="map" />
+    {mr ? 'नकाशा' : 'Map'}
+  </a>
+</div>

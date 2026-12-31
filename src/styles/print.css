@@ -1,0 +1,98 @@
+@page {
+  size: A4;
+  margin: 14mm;
+}
+@media print {
+  * {
+    color: black !important;
+    background: white !important;
+    box-shadow: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+  body,
+  body:lang(mr) {
+    padding: 0;
+    font-size: 11pt;
+    line-height: 1.35;
+  }
+  .printable
+    :is(
+      header,
+      footer,
+      .crumb,
+      .page-title p,
+      .links,
+      .location,
+      .progress,
+      .action-bar,
+      .skip,
+      .choice,
+      .sources,
+      .details > div + div
+    ) {
+    display: none !important;
+  }
+  .printable .print-only {
+    display: block !important;
+    border-block: 1px solid;
+    font-weight: bold;
+    padding: 8pt 0;
+    font-size: 13pt;
+  }
+  .wrap {
+    width: 100%;
+  }
+  .page-title,
+  .service-body {
+    padding: 9pt 0;
+  }
+  h1 {
+    font-size: 21pt;
+  }
+  .service-grid,
+  .details {
+    display: block;
+  }
+  .paper,
+  aside {
+    padding: 8pt;
+    border: 1px solid;
+  }
+  aside,
+  .details {
+    margin: 9pt 0;
+  }
+  .service-body h2 {
+    font-size: 14pt;
+    margin: 0;
+  }
+  #checklist .doc-set h3 {
+    display: block;
+    font-size: 12pt;
+  }
+  .doc-set label {
+    padding: 6pt;
+    font-size: 11.5pt;
+    break-inside: avoid;
+  }
+  .doc-set input {
+    width: 13pt;
+    height: 13pt;
+    accent-color: black;
+  }
+  .doc-set small,
+  .fine {
+    font-size: 10pt;
+    line-height: 1.28;
+  }
+  aside th,
+  aside td {
+    display: table-cell !important;
+    padding: 4pt !important;
+    width: auto !important;
+  }
+  .action-bar {
+    display: none !important;
+  }
+}

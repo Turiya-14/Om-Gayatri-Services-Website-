@@ -1,0 +1,20 @@
+---
+import PageView from '../components/Page.astro'
+import { all, url } from '../config/catalog'
+import { paths, type Page } from '../config/i18n'
+export function getStaticPaths() {
+  const lang = 'mr' as const
+  const params = (path: string) => ({ route: path.slice(1, -1) || undefined })
+  const pages = (Object.keys(paths) as Page[])
+    .filter((k) => k !== 'error')
+    .map((page) => ({ params: params(paths[page][lang]), props: { page, lang, s: undefined } }))
+  return [
+    ...pages,
+    ...all
+      .filter((s) => s.lang === lang)
+      .map((s) => ({ params: params(url(s)), props: { lang, page: 'services' as const, s } })),
+  ]
+}
+---
+
+<PageView {...Astro.props} />

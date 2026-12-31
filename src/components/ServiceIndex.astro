@@ -1,0 +1,86 @@
+---
+import { all, searchWords, url } from '../config/catalog'
+import { paths, translate } from '../config/i18n'
+import type { Lang } from '../config/shop'
+import Icon from './Icon.astro'
+import Stamp from './Stamp.astro'
+interface Props {
+  lang: Lang
+  home?: boolean
+}
+const { lang, home } = Astro.props,
+  mr = lang === 'mr',
+  t = translate(lang)
+const groups = [
+  'all',
+  'certificates',
+  'schemes',
+  'aadhaar',
+  'ration',
+  'business',
+  'counter',
+] as const
+const count = (n: number) => n.toLocaleString(mr ? 'mr-IN' : 'en-IN')
+const list = all.filter((x) => x.lang === lang)
+---
+
+<section class:list={['wrap', 'index', { directory: !home }]} id="results" tabindex="-1">
+  <div class="index-title">
+    <h2>{home ? (mr ? 'आमच्या सेवा' : 'Our services') : mr ? 'सेवा निवडा' : 'Choose a service'}</h2>
+    <a href={paths.guide[lang]}>
+      <Icon name="guide" />
+      {t('guide')} <span aria-hidden="true">↗</span>
+    </a>
+  </div>
+  <div class="filters" hidden>
+    {home && (
+      <button data-filter="popular" aria-pressed="true">
+        {mr ? 'निवडक' : 'Featured'}
+      </button>
+    )}
+    {groups.map((k) => (
+      <button data-filter={k} aria-pressed={!home && k === 'all'}>
+        {t(k)}
+        {k === 'all' && <span>{count(list.length)}</span>}
+      </button>
+    ))}
+  </div>
+  <ul class="rows">
+    {list.map((s, i) => (
+      <li data-words={searchWords(s)} data-group={s.group} style={'--i:' + (i % 3)}>
+        <a href={url(s)}>
+          <Stamp id={s.id} />
+          <span>
+            {s.title}
+            <small>
+              {s.mode
+                ? mr
+                  ? count(s.variants.length + 1) + ' प्रकारचे अर्ज'
+                  : s.variants.length + 1 + ' application types'
+                : mr
+                  ? count(s.documents.length) + ' बाबी तपासा'
+                  : s.documents.length + ' things to check'}
+            </small>
+          </span>
+          <svg
+            viewBox="0 0 24 24"
+            width="22"
+            height="22"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            aria-hidden="true"
+          >
+            <path d="M3 12h17m-7-7 7 7-7 7" />
+          </svg>
+        </a>
+      </li>
+    ))}
+  </ul>
+  {home && (
+    <a class="more" href={paths.services[lang]}>
+      {mr ? 'सर्व ' + count(list.length) + ' सेवा पाहा' : 'Browse all ' + list.length + ' services'}{' '}
+      <span aria-hidden="true">→</span>
+    </a>
+  )}
+</section>

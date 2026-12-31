@@ -1,0 +1,39 @@
+---
+import { shop, type Lang } from '../config/shop'
+import { other, nav, paths, translate, type Page } from '../config/i18n'
+import Icon from './Icon.astro'
+interface Props {
+  lang: Lang
+  page: Page
+  pair: string
+}
+const { lang, page, pair } = Astro.props,
+  t = translate(lang)
+---
+
+<header>
+  <div class="wrap head">
+    <a class="brand" href={paths.home[lang]}>
+      <img width="52" height="52" src="/favicon.svg" alt="" />
+      <span>
+        {shop.name[lang]}
+        <small>{shop.alias[lang]}</small>
+      </span>
+    </a>
+    <nav>
+      {nav.map((k) => (
+        <a href={paths[k][lang]} aria-current={page === k ? 'page' : undefined}>
+          {t(k)}
+        </a>
+      ))}
+    </nav>
+    <a class="language" lang={other(lang)} href={pair}>
+      <Icon name="globe" />
+      {lang === 'mr' ? 'English' : 'मराठी'}
+    </a>
+    <a class="call" href={shop.tel}>
+      <Icon name="phone" />
+      {shop.phone}
+    </a>
+  </div>
+</header>

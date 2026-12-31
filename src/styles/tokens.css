@@ -1,0 +1,10 @@
+:root {
+  --ink: #162d50;
+  --muted: #475772;
+  --orange: #f58827;
+  --red: #b63c12;
+  --paper: #fffefa;
+  --rule: #e3e2db;
+  --body: 'Plus Jakarta Sans Variable', 'Noto Sans Devanagari Variable', sans-serif;
+  --display: 'Fraunces Variable', 'Noto Serif Devanagari Variable', serif;
+}

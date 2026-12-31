@@ -1,0 +1,28 @@
+---
+import { shop, type Lang } from '../config/shop'
+import { nav, paths, translate } from '../config/i18n'
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props,
+  t = translate(lang)
+---
+
+<footer>
+  <div class="wrap">
+    <div class="footer-main">
+      <div>
+        <strong>{shop.name[lang]}</strong>
+        <p>{shop.address[lang]}</p>
+        <a href={shop.tel}>{shop.phone}</a>
+      </div>
+      <div class="footer-links">
+        {[...nav, 'privacy' as const, 'guide' as const].map((k) => (
+          <a href={paths[k][lang]}>{t(k)}</a>
+        ))}
+        <a href={shop.portal}>{t('portal')}</a>
+      </div>
+    </div>
+    <p class="disclaimer">{t('disclaimer')}</p>
+  </div>
+</footer>

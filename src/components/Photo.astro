@@ -1,0 +1,55 @@
+---
+import { Picture } from 'astro:assets'
+import shopfront from '../assets/images/shopfront.png'
+import counter from '../assets/images/counter.png'
+import documents from '../assets/images/documents.png'
+import type { Lang } from '../config/shop'
+const images = { shopfront, counter, documents }
+interface Props {
+  kind: keyof typeof images
+  lang: Lang
+}
+const { kind, lang } = Astro.props
+const front = kind === 'shopfront',
+  mr = lang === 'mr'
+const Frame = front ? 'a' : 'div'
+const alt = front
+  ? mr
+    ? 'ओम गायत्री मल्टीसर्व्हिसेसचे दुकान, महाराणा प्रताप चौक, सिडको'
+    : 'Om Gayatri Multi Services shop at Maharana Pratap Chowk, CIDCO'
+  : kind === 'counter'
+    ? mr
+      ? 'दुकानातील सेवा काउंटर'
+      : 'Service counter inside the shop'
+    : ''
+---
+
+<figure class={kind}>
+  <Frame
+    href={front ? shopfront.src : undefined}
+    aria-label={
+      front ? (mr ? 'दुकानाचे चित्र मोठे करून पाहा' : 'View the full-size shopfront') : undefined
+    }
+    class="photo-frame"
+  >
+    <Picture
+      src={images[kind]}
+      formats={['avif', 'webp']}
+      fallbackFormat="webp"
+      widths={front ? [800, 1120, shopfront.width] : [400, 640, 800, 1120, images[kind].width]}
+      sizes={front ? '(max-width: 760px) 100vw, 50vw' : '(max-width: 760px) 100vw, 520px'}
+      quality={front ? 72 : 74}
+      alt={alt}
+      priority={front}
+      loading={front ? 'eager' : 'lazy'}
+    />
+  </Frame>
+</figure>
+
+<style>
+  a.photo-frame {
+    display: block;
+    cursor: zoom-in;
+    outline-offset: -3px;
+  }
+</style>

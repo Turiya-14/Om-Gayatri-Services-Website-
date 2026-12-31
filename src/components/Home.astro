@@ -1,0 +1,73 @@
+---
+import { shop, wa, type Lang } from '../config/shop'
+import { translate } from '../config/i18n'
+import Photo from './Photo.astro'
+import Icon from './Icon.astro'
+import ServiceSearch from './ServiceSearch.astro'
+import ServiceIndex from './ServiceIndex.astro'
+import VisitSteps from './VisitSteps.astro'
+import Location from './Location.astro'
+import { getImage } from 'astro:assets'
+import river from '../assets/images/river.png'
+interface Props {
+  lang: Lang
+  desc: string
+}
+const { lang } = Astro.props,
+  mr = lang === 'mr'
+const art = await getImage({ src: river, format: 'webp', quality: 85 })
+---
+
+<section class="hero">
+  <div class="skyline" style={{ backgroundImage: 'url(' + art.src + ')' }}></div>
+  <div class="wrap hero-grid">
+    <div class="intro">
+      <a class="place" href={shop.map}>
+        <Icon name="map" />
+        {mr ? 'महाराणा प्रताप चौक, सिडको, नाशिक' : 'Maharana Pratap Chowk, CIDCO, Nashik'}
+      </a>
+      <h1>
+        {mr ? 'दाखला हवाय?' : 'Need a certificate?'}
+        <br />
+        <span>
+          {mr ? 'आधी यादी पाहा.' : 'Start with the list.'}
+          <svg viewBox="0 0 380 22" preserveAspectRatio="none" aria-hidden="true">
+            <path
+              d="M4 17 Q135 -3 376 12 Q277 6 201 17"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-width="5"
+              pathLength="1"
+            />
+          </svg>
+        </span>
+      </h1>
+      <p>
+        {mr
+          ? 'सेवा शोधा. कोणती कागदपत्रे लागतील ते घरूनच तपासा आणि तयारी करून केंद्रात या.'
+          : 'Find your service and tick off the documents you have. See what’s missing before you visit us.'}
+      </p>
+      <ServiceSearch lang={lang} />
+      <div class="hero-links">
+        <a href={lang === 'mr' ? '/seva/' : '/en/services/'}>
+          {translate(lang)('all')} <span aria-hidden="true">↓</span>
+        </a>
+        <a href={wa()}>
+          <Icon name="whatsapp" />
+          {translate(lang)('ask')}
+        </a>
+      </div>
+    </div>
+    <div class="portrait">
+      <Photo kind="shopfront" lang={lang} />
+      <a class="pin" href={shop.map}>
+        <Icon name="map" />
+        {translate(lang)('map')} <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </div>
+</section>
+<ServiceIndex lang={lang} home />
+<VisitSteps lang={lang} />
+<Location lang={lang} />

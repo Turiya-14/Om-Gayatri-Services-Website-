@@ -1,0 +1,250 @@
+---
+import Base from '../layouts/Base.astro'
+import { shop, type Lang } from '../config/shop'
+import { paths, translate, type Page } from '../config/i18n'
+import { url, lookup, guides, type Service as Item } from '../config/catalog'
+import Stamp from './Stamp.astro'
+import Home from './Home.astro'
+import Service from './Service.astro'
+import ServiceSearch from './ServiceSearch.astro'
+import ServiceIndex from './ServiceIndex.astro'
+import Photo from './Photo.astro'
+import aapleSarkar from '../assets/images/aaple-sarkar.png'
+import Location from './Location.astro'
+import VisitSteps from './VisitSteps.astro'
+interface Props {
+  lang: Lang
+  page: Page
+  s?: Item
+}
+const { lang, page, s } = Astro.props
+const t = translate(lang),
+  mr = lang === 'mr',
+  i = mr ? 0 : 1
+const guide = guides.find((x) => x.lang === lang)!
+const faq = [
+  ['किती खर्च येईल?', 'What will it cost?'],
+  [
+    'दाखला नक्की मिळेल का?',
+    'Is the certificate guaranteed?',
+    'नाही. निर्णय शासकीय कार्यालय घेते. आम्ही अर्ज नीट भरण्यास मदत करतो.',
+    'No. The government office decides. We help you file the application correctly.',
+  ],
+  [
+    'अर्जाची स्थिती कशी पाहू?',
+    'How do I check my application?',
+    'पावतीवरील क्रमांक अधिकृत आपले सरकार पोर्टलवर टाका.',
+    'Enter the number from your receipt on the official Aaple Sarkar portal.',
+  ],
+  [
+    'WhatsApp वर कागदपत्रांचे फोटो पाठवू का?',
+    'Should I send photos of documents on WhatsApp?',
+    'फक्त यादी पाठवा. ओळखपत्रे, OTP किंवा पासवर्ड पाठवू नका.',
+    'Send only the list. Never share identity documents, an OTP or a password on WhatsApp.',
+  ],
+  [
+    'माझ्याऐवजी दुसरे कोणी येऊ शकते का?',
+    'Can someone come in my place?',
+    'सेवेनुसार वेगळे असते. आधी फोन करा.',
+    'It depends on the service. Call first.',
+  ],
+  [
+    'अर्ज नाकारला तर?',
+    'What if it is rejected?',
+    'कारण पाहून त्रुटी दुरुस्त करता येते. पावती आणि नकाराचा संदेश घेऊन या.',
+    'The reason can be checked and errors corrected. Bring the receipt and the rejection message.',
+  ],
+]
+const headings = {
+  home: '',
+  services: t('all'),
+  guide: guide.title,
+  contact: t('contact'),
+  help: mr ? 'मदत आणि अर्जाची स्थिती' : 'Help and application status',
+  about: t('about'),
+  privacy: t('privacy'),
+  error: 'पान सापडले नाही',
+}
+const descs = {
+  home: [
+    'महाराणा प्रताप चौक, सिडको येथील आपले सरकार सेवा केंद्र. सेवा शोधा, यादी तपासा आणि कागदपत्रे घेऊन या.',
+    'A privately run Aaple Sarkar Seva Kendra at Maharana Pratap Chowk, CIDCO. Find your service, check the list and bring the papers.',
+  ][i],
+  services: mr
+    ? 'दाखले, आधार, रेशन कार्ड, व्यवसाय नोंदणी आणि इतर सेवांसाठी कागदपत्रे शोधा.'
+    : 'Find documents for certificates, Aadhaar, ration cards, business registration and other services.',
+  guide: guide.summary,
+  help: mr
+    ? 'अर्जाची स्थिती पाहा आणि नेहमीच्या प्रश्नांची उत्तरे वाचा.'
+    : 'Track your application and find answers to common questions.',
+  about: mr
+    ? 'सिडको, नाशिक येथील आमच्या काउंटरवर आम्ही शासकीय अर्ज भरण्यास मदत करतो.'
+    : 'We help you fill in government applications at our counter in CIDCO, Nashik.',
+  contact: shop.name[lang] + ', ' + shop.address[lang] + ' · ' + shop.phone,
+  privacy: mr
+    ? 'या वेबसाइटवर फॉर्म किंवा लॉगिन नाही. आम्ही कुकीज वापरत नाही.'
+    : 'This website has no form or login and sets no cookies.',
+  error: 'पान सापडले नाही. Page not found.',
+}
+const heading = s?.title || headings[page],
+  desc = s ? s.title + ' · ' + s.summary : descs[page]
+const title =
+  page === 'home'
+    ? mr
+      ? 'सेतु कार्यालय, सिडको नाशिक | ओम गायत्री मल्टीसर्व्हिसेस'
+      : 'Setu Office, CIDCO Nashik | Om Gayatri Multi Services'
+    : (s?.searchTitle || heading) +
+      (mr ? ' | ओम गायत्री, सिडको नाशिक' : ' | Om Gayatri, CIDCO Nashik')
+const links = s ? { mr: url(lookup(s.id, 'mr')), en: url(lookup(s.id, 'en')) } : paths[page]
+---
+
+<Base lang={lang} page={page} title={title} desc={desc} links={links} service={s?.title}>
+  {page === 'home' ? (
+    <Home lang={lang} desc={desc} />
+  ) : (
+    <>
+      <div
+        class:list={[
+          'wrap',
+          'page-title',
+          { 'detail-heading': !!s, illustrated: !s && (page === 'services' || page === 'guide') },
+        ]}
+      >
+        <div>
+          <div class="crumb">
+            <a href={paths.home[lang]}>{t('home')}</a>
+            {s && (
+              <>
+                <span>/</span>
+                <a href={paths.services[lang]}>{t('services')}</a>
+              </>
+            )}
+            <span>/</span>
+            {heading}
+          </div>
+          <h1>
+            {s && <Stamp id={s.id} />}
+            {heading}
+            {page === 'error' && <span lang="en">Page not found</span>}
+          </h1>
+          {s && <p>{s.summary}</p>}
+          {page === 'guide' && (
+            <>
+              <p>{desc}</p>
+              <p>{guide.advice}</p>
+            </>
+          )}
+          {page === 'services' && !s && <ServiceSearch lang={lang} />}
+        </div>
+        {page === 'services' && !s && (
+          <figure class="service-logo">
+            <img
+              src={aapleSarkar.src}
+              width={aapleSarkar.width}
+              height={aapleSarkar.height}
+              alt={mr ? 'आपले सरकार महा ई-सेवा केंद्र' : 'Aaple Sarkar Maha e-Seva Kendra'}
+            />
+          </figure>
+        )}
+        {page === 'guide' && <Photo lang={lang} kind="documents" />}
+      </div>
+      {s && <Service s={s} />}
+      {page === 'services' && !s && <ServiceIndex lang={lang} />}
+      {page === 'contact' && <Location lang={lang} contact />}
+      {page === 'help' && (
+        <>
+          <VisitSteps lang={lang} />
+          <section class="wrap prose">
+            <h2>{mr ? 'अर्जाची स्थिती' : 'Application status'}</h2>
+            <p>{faq[2][i + 2]}</p>
+            <a href={shop.portal}>{t('portal')}</a>
+            <h2>{mr ? 'नेहमीचे प्रश्न' : 'Common questions'}</h2>
+            {faq.map((q, n) => (
+              <details class="faq">
+                <summary>{q[i]}</summary>
+                <p>{n ? q[i + 2] : t('cost')}</p>
+              </details>
+            ))}
+          </section>
+        </>
+      )}
+      {page === 'guide' && (
+        <section class="wrap guide">
+          <table>
+            <thead>
+              <tr>
+                <th>{mr ? 'दाखला' : 'Certificate'}</th>
+                <th>{mr ? 'कशासाठी' : 'Purpose'}</th>
+                <th>{t('time')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {guide.items.map((item) => {
+                const service = lookup(item.id, lang)
+                return (
+                  <tr>
+                    <td>
+                      <a href={url(service)}>{service.title}</a>
+                    </td>
+                    <td>{item.reason}</td>
+                    <td>
+                      {service.limitDays
+                        ? service.limitDays + ' ' + t('days')
+                        : mr
+                          ? 'मुदत तपासा'
+                          : 'Confirm locally'}
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+          <p class="fine">{t('delay')}</p>
+        </section>
+      )}
+      {page === 'about' && (
+        <>
+          <div class="wrap prose">
+            <p>{desc}</p>
+            <p>
+              {mr
+                ? 'ओम गायत्री मल्टीसर्व्हिसेस हे खासगीरित्या चालवले जाणारे आपले सरकार सेवा केंद्र आणि कॉमन सर्व्हिस सेंटर (CSC) आहे.'
+                : 'Om Gayatri Multi Services is a privately run Aaple Sarkar Seva Kendra and Common Service Centre (CSC).'}
+            </p>
+            <p>
+              {mr
+                ? 'आम्ही तुमची कागदपत्रे तपासतो, फॉर्म भरून देतो आणि अर्जाची स्थिती समजावून सांगतो. दाखला मंजूर करणे किंवा शासकीय मुदत कमी करणे आमच्या हातात नाही.'
+                : 'We can check your papers, fill in forms and explain your application status. We cannot approve a certificate or shorten the government time limit.'}
+            </p>
+          </div>
+          <Location lang={lang} compact />
+        </>
+      )}
+      {page === 'privacy' && (
+        <div class="wrap prose">
+          <p>{desc}</p>
+          <p>
+            {mr
+              ? 'यादीत तुम्ही केलेल्या खुणा तुमच्या ब्राउझरमध्येच राहतात.'
+              : 'Checklist ticks stay in your browser.'}
+          </p>
+          <p>
+            {mr
+              ? 'फोन आणि WhatsApp संदेश थेट दुकानात येतात. WhatsApp वापरताना त्यांचे गोपनीयता धोरण लागू होते.'
+              : 'Calls and WhatsApp messages go directly to the shop. WhatsApp’s own privacy policy applies when you use it.'}
+          </p>
+        </div>
+      )}
+      {page === 'error' && (
+        <div class="wrap prose links">
+          <a class="button" href="/">
+            मुख्यपृष्ठ
+          </a>
+          <a lang="en" href="/en/">
+            English home
+          </a>
+        </div>
+      )}
+    </>
+  )}
+</Base>

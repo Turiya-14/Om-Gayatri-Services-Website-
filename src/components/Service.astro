@@ -1,0 +1,89 @@
+---
+import Notice from './Notice.astro'
+import Location from './Location.astro'
+import { type Service, lookup, url } from '../config/catalog'
+import { translate } from '../config/i18n'
+interface Props {
+  s: Service
+}
+const { s } = Astro.props,
+  { lang } = s,
+  t = translate(lang),
+  mr = lang === 'mr'
+---
+
+<div class="wrap service-body">
+  <div class="service-grid">
+    <Notice s={s} />
+    <aside>
+      <h2>
+        {s.group === 'counter'
+          ? mr
+            ? 'सेवेची माहिती'
+            : 'Service details'
+          : mr
+            ? 'अर्जाची माहिती'
+            : 'Application details'}
+      </h2>
+      <table>
+        <tbody>
+          {s.limitDays && (
+            <tr>
+              <th>{t('time')}</th>
+              <td>
+                {s.limitDays} {t('days')}
+              </td>
+            </tr>
+          )}
+          {s.whoDecides && (
+            <tr>
+              <th>{mr ? 'निर्णय कोण घेते' : 'Decided by'}</th>
+              <td>{s.whoDecides}</td>
+            </tr>
+          )}
+          <tr>
+            <th>{mr ? 'खर्च' : 'Cost'}</th>
+            <td>{s.cost || t('cost')}</td>
+          </tr>
+        </tbody>
+      </table>
+      {s.limitDays && <p class="fine">{t('delay')}</p>}
+      {s.sources.length > 0 && (
+        <section class="sources">
+          <h3>{mr ? 'अधिकृत संदर्भ' : 'Official sources'}</h3>
+          {s.sources.map((ref) => (
+            <a href={ref.url} target="_blank" rel="noopener">
+              {ref.label} <span aria-hidden="true">↗</span>
+            </a>
+          ))}
+        </section>
+      )}
+    </aside>
+  </div>
+  <div class="split details">
+    <div>
+      <h2>{mr ? 'लक्षात ठेवा' : 'Useful tips'}</h2>
+      {s.tips.map((x) => (
+        <p>{x}</p>
+      ))}
+      {s.staffTip && <p>{s.staffTip}</p>}
+      {s.lastChecked && (
+        <p>
+          {mr ? 'शेवटची तपासणी' : 'Last checked'} {s.lastChecked.toISOString().slice(0, 10)}
+        </p>
+      )}
+    </div>
+    <div>
+      <h2>{mr ? 'संबंधित सेवा' : 'Related services'}</h2>
+      {s.related.map((id) => {
+        const ref = lookup(id, lang)
+        return (
+          <a class="related" href={url(ref)}>
+            {ref.title}
+          </a>
+        )
+      })}
+    </div>
+  </div>
+</div>
+<Location lang={lang} compact />

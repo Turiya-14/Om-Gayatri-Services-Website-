@@ -1,0 +1,48 @@
+---
+import type { Service } from '../config/catalog'
+interface Props {
+  s: Service
+}
+const { s } = Astro.props,
+  mr = s.lang === 'mr'
+const sets = [{ title: s.mode, documents: s.documents }, ...s.variants]
+---
+
+<div id="checklist" data-id={s.id}>
+  {s.mode && (
+    <div class="choice" hidden>
+      <label for="mode">{mr ? 'अर्जाचा प्रकार' : 'Application type'}</label>
+      <select id="mode">
+        {sets.map((v, i) => (
+          <option value={i}>{v.title}</option>
+        ))}
+      </select>
+    </div>
+  )}
+  <div class="progress" hidden>
+    <strong role="status"></strong>
+    <button class="text-link" type="button">
+      {mr ? 'खुणा काढा' : 'Clear ticks'}
+    </button>
+    <div class="meter">
+      <div></div>
+    </div>
+  </div>
+  {sets.map((v) => (
+    <div class="doc-set">
+      {v.title && <h3>{v.title}</h3>}
+      {v.documents.map((d) => (
+        <label>
+          <input type="checkbox" data-text={d.text} />
+          <span>
+            {d.text}
+            {d.note && <small>{d.note}</small>}
+          </span>
+        </label>
+      ))}
+    </div>
+  ))}
+</div>
+<script>
+  import '../scripts/checklist'
+</script>
