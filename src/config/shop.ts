@@ -14,7 +14,7 @@ export const shop = {
   channel: 'https://whatsapp.com/channel/0029VauqYZ3FCCodnqpOdJ0p',
   review: 'https://g.page/r/CS7MCRQr_mI7ECE/review',
   portal: 'https://aaplesarkar.mahaonline.gov.in/en',
-  domain: 'https://omgayatrimultiservices.in',
+  domain: 'https://omgayatrimultiservices.online',
   cscId: null,
   hours: null as null | Record<string, [string, string]>,
   email: null,
